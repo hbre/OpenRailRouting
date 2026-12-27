@@ -1,7 +1,7 @@
 OpenRailRouting, unofficial Docker image
 ========================================
 
-This is a fork of OpenRailRouting that adds a Docker image.
+This is a modified fork of OpenRailRouting, changed since 2026-12-27.
 It is not affiliated with or endorsed by Geofabrik GmbH or GraphHopper GmbH.
 
   Source of this version:  https://github.com/hbre/OpenRailRouting
@@ -10,12 +10,41 @@ It is not affiliated with or endorsed by Geofabrik GmbH or GraphHopper GmbH.
 The image is labelled with the exact source revision
 (org.opencontainers.image.revision).
 
+Main changes: a Docker image is added, dependencies are updated, and external
+resources of the web frontends are disabled unless configured. See the Git
+history for all changes.
+
 OpenRailRouting is licensed under the Apache License, Version 2.0, see
 LICENSE.txt. See THIRD_PARTY.md for third party code in this repository.
 
-The image also contains an OpenJDK runtime (Eclipse Temurin, GPL-2.0 with
-Classpath Exception, see /opt/java/legal) and packages of Debian
-(see /usr/share/doc), which are subject to their own licenses.
+Third party software in the image
+---------------------------------
+
+The image contains software under other licenses. Their texts are part of the
+image:
+
+  Java libraries        /licenses/java/INDEX.md and /licenses/java/<library>/
+  GraphHopper           /licenses/graphhopper.txt
+  Web frontends         /licenses/frontend-*.txt
+  Java runtime          /opt/java/legal/
+  Packages of Debian    /usr/share/doc/<package>/copyright
+
+Source code of this software:
+
+  Java libraries        See /licenses/java/INDEX.md
+  GraphHopper           https://github.com/geofabrik/graphhopper
+  Java runtime          Eclipse Temurin (GPL-2.0 with Classpath Exception),
+                        https://github.com/adoptium/jdk25u, the tag is the
+                        version in /licenses/java-runtime.txt. Not modified,
+                        assembled with jlink.
+  Packages of Debian    https://snapshot.debian.org/, versions: dpkg-query -W
+
+If you cannot obtain the source code there, open an issue in the repository of
+this version.
+
+Map data
+--------
 
 Map data is not part of the image. Data of OpenStreetMap is available under
-the Open Database License, see https://www.openstreetmap.org/copyright.
+the Open Database License, see https://www.openstreetmap.org/copyright. The
+repository contains extracts as test data, (c) OpenStreetMap contributors.

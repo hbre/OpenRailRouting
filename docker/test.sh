@@ -80,6 +80,13 @@ size=$(curl -fsS -o /dev/null -w '%{size_download}' "$url/mvt/12/2127/1372.mvt?r
 pass "railways as vector tiles"
 expect "map matching frontend" 'Map Matching' "$url/map-matching/"
 
+"$cli" exec "$name" sh -c 'cd /licenses && test -s LICENSE.txt && test -s NOTICE && test -s java-runtime.txt &&
+  test -s graphhopper.txt && test -s frontend-map-matching.txt && ls frontend-bundle.*.txt &&
+  test -s java/jetty-server/NOTICE.txt && test -s java/logback-core/LICENSE-logback-core.txt &&
+  grep -q "org.glassfish.jersey.core:jersey-server" java/INDEX.md && test -s /opt/java/legal/java.base/LICENSE' >/dev/null ||
+  fail "license files are missing"
+pass "license files"
+
 [ "$("$cli" exec "$name" id -u)" = 1000 ] || fail "runs as root"
 pass "runs without root"
 

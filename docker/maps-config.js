@@ -33,6 +33,10 @@ const serverInfo = (() => {
 
 const osmAttribution = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> contributors'
 
+// The railways and routes are data of OpenStreetMap, independent of the background map
+const withOsmAttribution = attribution =>
+    /openstreetmap/i.test(attribution) ? attribution : [attribution, osmAttribution].filter(Boolean).join(' | ')
+
 const config = {
     // Used by the frontend because of docker/patch-frontend.pl
     baseLayers: [
@@ -41,7 +45,7 @@ const config = {
                   name: 'Background map',
                   type: settings.basemapType,
                   url: settings.basemapType === 'vector' ? settings.basemapUrl : [settings.basemapUrl],
-                  attribution: settings.basemapAttribution || osmAttribution,
+                  attribution: withOsmAttribution(settings.basemapAttribution),
                   maxZoom: 19,
               }
             : {

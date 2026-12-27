@@ -1,0 +1,4 @@
+# Libraries in the JAR file of graphhopper-web which contain no metadata of Maven
+com.github.ben-manes.caffeine:caffeine:3.2.2
+org.checkerframework:checker-qual:3.49.5
+net.sourceforge.javacsv:javacsv:2.0

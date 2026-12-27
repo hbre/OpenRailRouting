@@ -1,0 +1,3 @@
+Dual-licensed under the Apache License 2.0 and the Eclipse Public License 1.0.
+This image uses it under the terms of the Apache License 2.0, see
+/licenses/LICENSE.txt.

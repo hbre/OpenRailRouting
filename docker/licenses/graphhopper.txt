@@ -1,0 +1,128 @@
+## Licenses
+
+GraphHopper licensed under the Apache license, Version 2.0
+
+Copyright 2012 - 2024 GraphHopper GmbH
+
+The core module includes the following additional software:
+
+ * slf4j.org - SLF4J distributed under the MIT license.
+ * com.carrotsearch:hppc (Apache license)
+ * Snippets regarding mmap, vint/vlong and compression from Lucene (Apache license)
+ * XMLGraphics-Commons for CGIAR elevation files (Apache License)
+ * Apache Commons Lang - we copied the implementation of the Levenshtein Distance - see com.graphhopper.apache.commons.lang3 (Apache License)
+ * Apache Commons Collections - we copied parts of the BinaryHeap - see com.graphhopper.apache.commons.collections (Apache License)
+ * java-string-similarity - we copied the implementation of JaroWinkler (MIT license)
+ * Jackson (Apache License)
+ * org.locationtech:jts (EDL)
+ * AngleCalc.atan2 from Jim Shima, 1999 (public domain)
+ * janino compiler (BSD-3-Clause license)
+ * osm-legal-default-speeds-jvm (BSD-3-Clause license)
+ * kotlin stdlib (Apache License)
+ * protobuf - (New BSD license)
+ * OSM-binary - (LGPL license)
+ * Osmosis - public domain, see their github under package/copying.txt
+
+reader-gtfs:
+
+ * some files from com.conveyal:gtfs-lib (BSD 2-clause license)
+ * com.google.transit:gtfs-realtime-bindings (Apache license)
+ * com.google.guava:guava (Apache license)
+ * net.sourceforge.javacsv:javacsv (LGPL license)
+ * commons-io:commons-io (Apache license)
+ * org.mapdb:mapdb (Apache license)
+
+tools:
+
+ * uses Apache Compress (Apache license)
+
+client-hc:
+
+ * okhttp (Apache license)
+
+web:
+
+ * org.eclipse.jetty:jetty-server (Apache License)
+ * Dropwizard and dependencies (Apache license)
+ * classes in no.ecc are a copy of no.ecc.vectortile:java-vector-tile, see #2698 (Apache license)
+
+## Data
+
+|source | license | used as default | included in repo |
+|---------|-----------|---------|------|
+|OpenStreetMap data for the road network | [ODBL](https://www.openstreetmap.org/copyright) | yes | yes
+| SRTM elevation | [public domain](https://www2.jpl.nasa.gov/srtm/), [acknowledgement](https://lpdaac.usgs.gov/citing_our_data) | no | yes
+| CGIAR elevation | [allowed usage for GraphHopper](https://gist.githubusercontent.com/karussell/4b54a289041ee48a16c00fd4e30e21b8/raw/45edf8ae85322cb20976baa30654093d0ca9bcd8/CGIAR.txt) | no | no
+| SRTMGL1 elevation | [acknowledgement](https://lpdaac.usgs.gov/citing_our_data) | no | no
+|OpenTopography mirror for SRTMGL1 | [acknowledgement OpenTopoGraphy](http://www.opentopography.org/citations) and [data source](http://opentopo.sdsc.edu/datasetMetadata?otCollectionID=OT.042013.4326.1) + SRTMGL1 | no | no
+| GMTED | [public domain, acknowledgment](https://lta.cr.usgs.gov/citation) | no | no
+| Tilezen Joerd (Skadi) | [acknowledgment](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) | no | no
+
+------------------------------------------------------------------------------
+
+java-string-similarity
+
+# License
+
+This project is licensed under the terms of the **MIT license**.
+
+https://opensource.org/licenses/MIT
+
+> Copyright 2015 Thibault Debatty.
+>
+> Permission is hereby granted, free of charge, to any person obtaining
+> a copy of this software and associated documentation files (the
+> "Software"), to deal in the Software without restriction, including
+> without limitation the rights to use, copy, modify, merge, publish,
+> distribute, sublicense, and/or sell copies of the Software, and to
+> permit persons to whom the Software is furnished to do so, subject to
+> the following conditions:
+>
+> The above copyright notice and this permission notice shall be
+> included in all copies or substantial portions of the Software.
+>
+> THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+> EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+> MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+> NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+> LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+> OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+> WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+------------------------------------------------------------------------------
+
+gtfs-lib
+
+Copyright (c) 2015, Conveyal
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this
+  list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+------------------------------------------------------------------------------
+
+legal_default_speeds.json
+
+Contains the page "Default speed limits" of the OpenStreetMap Wiki by its
+contributors, https://wiki.openstreetmap.org/wiki/Default_speed_limits,
+converted to JSON by the authors of osm-legal-default-speeds.
+License: Creative Commons Attribution-ShareAlike 2.0,
+https://creativecommons.org/licenses/by-sa/2.0/

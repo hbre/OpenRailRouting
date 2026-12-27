@@ -20,6 +20,8 @@ sub patch {
         $content =~ s/$pattern/$replacement/;
     }
     die "$file: still contains an external tile server\n" if $content =~ m{tile\.openstreetmap\.org|tiles\.openrailwaymap\.org};
+    # Notice about the modification, required by the Apache License 2.0
+    $content = "/* Modified by https://github.com/hbre/OpenRailRouting, see docker/patch-frontend.pl */\n$content";
     open(my $out, '>:raw', $file) or die "$file: $!\n";
     print $out $content;
     close($out) or die "$file: $!\n";
@@ -28,6 +30,15 @@ sub patch {
 my $maps = "$resources/de/geofabrik/openrailrouting/maps";
 open(my $index, '<', "$maps/index.html") or die "$maps/index.html: $!\n";
 my ($bundle) = do { local $/; <$index> } =~ /src="(bundle\.[0-9a-f]+\.js)"/ or die "No bundle in index.html\n";
+
+# The license file has to be updated together with the bundle
+my $licenses = "docker/licenses/frontend-$bundle" =~ s/\.js$/.txt/r;
+-f $licenses or die "$licenses is missing: the licenses of the third party software in $bundle\n";
+
+# Bundles of earlier versions, which are not used
+for my $file (glob("$maps/bundle.*.js*")) {
+    unlink($file) or die "$file: $!\n" if index($file, "$maps/$bundle") != 0;
+}
 
 # See docker/maps-config.js for the layers
 patch("$maps/$bundle",

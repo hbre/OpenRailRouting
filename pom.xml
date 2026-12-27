@@ -1,3 +1,4 @@
+<!-- Modified by https://github.com/hbre/OpenRailRouting: security updates and content of the JAR file -->
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
   xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
@@ -130,6 +131,7 @@
                   <artifact>com.graphhopper:graphhopper-web</artifact>
                   <excludes>
                     <exclude>com/google/common/**</exclude>
+                    <exclude>com/google/thirdparty/**</exclude>
                     <exclude>com/google/protobuf/**</exclude>
                     <exclude>google/protobuf/**</exclude>
                     <exclude>com/fasterxml/jackson/annotation/**</exclude>
@@ -138,6 +140,13 @@
                     <exclude>com/fasterxml/jackson/dataformat/xml/**</exclude>
                     <exclude>META-INF/versions/*/com/fasterxml/jackson/**</exclude>
                     <exclude>org/apache/hc/**</exclude>
+                    <exclude>org/publicsuffix/**</exclude>
+                    <exclude>mozilla/**</exclude>
+                    <!-- Web frontends and demos of GraphHopper, which are not served by OpenRailRouting -->
+                    <exclude>com/graphhopper/maps/**</exclude>
+                    <exclude>META-INF/resources/webjars/**</exclude>
+                    <exclude>META-INF/maven/org.webjars/**</exclude>
+                    <exclude>META-INF/maven/org.webjars.npm/**</exclude>
                     <exclude>META-INF/maven/com.google.guava/**</exclude>
                     <exclude>META-INF/maven/com.google.protobuf/**</exclude>
                     <exclude>META-INF/maven/com.fasterxml.jackson.core/**</exclude>

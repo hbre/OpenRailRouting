@@ -140,9 +140,9 @@ The web frontends and the API can be served from the root of a host name or from
 
 ## License
 
-OpenRailRouting is licensed under the [Apache License 2.0](../LICENSE.txt). The license files are in `/licenses` of the image, the ones of Java in `/opt/java/legal`. The label `org.opencontainers.image.revision` contains the commit of the source code in [this repository](https://github.com/hbre/OpenRailRouting).
+OpenRailRouting is licensed under the [Apache License 2.0](../LICENSE.txt). The image also contains software under other licenses, for example the GPL with Classpath Exception (Java), the EPL and the LGPL. [NOTICE](../NOTICE) lists where to find the license texts in the image, and the source code. The label `org.opencontainers.image.revision` contains the commit of the source code in [this repository](https://github.com/hbre/OpenRailRouting).
 
-The map data is available under the [Open Database License](https://www.openstreetmap.org/copyright). Keep the attribution visible.
+The map data is available under the [Open Database License](https://www.openstreetmap.org/copyright). The railways and routes are based on it, so the web frontends show the attribution of OpenStreetMap also with your own background map. Keep it visible, and show it in your own applications which use the API.
 
 ## Development
 

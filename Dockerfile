@@ -20,8 +20,9 @@ RUN "$JAVA_HOME/bin/jlink" \
 COPY pom.xml ./
 COPY src src
 # Makes the external resources of the web frontends configurable
-COPY docker/patch-frontend.pl /usr/local/bin/
-RUN patch-frontend.pl src/main/resources
+COPY docker/patch-frontend.pl docker/
+COPY docker/licenses docker/licenses
+RUN docker/patch-frontend.pl src/main/resources
 # Test data
 COPY files files
 # Also runs the unit tests
@@ -35,7 +36,14 @@ RUN --mount=type=cache,target=/root/.m2 \
     && mkdir /app/frontend \
     && cp src/main/resources/de/geofabrik/openrailrouting/maps/index.html /app/frontend/maps.html \
     && cp src/main/resources/map-matching-frontend/index.html /app/frontend/map-matching.html \
-    && echo "$version (GraphHopper $graphhopper)" > /app/version
+    && echo "$version (GraphHopper $graphhopper)" > /app/version \
+    && mvn -B -ntp -q dependency:list -DincludeScope=runtime -DoutputFile=/tmp/dependencies
+
+# The license files of the libraries get lost when they are merged into the JAR file
+RUN java docker/licenses/CollectLicenses.java /app/openrailrouting.jar /tmp/dependencies \
+        docker/licenses/java-extra.txt docker/licenses/java /licenses/java \
+    && cp docker/licenses/graphhopper.txt docker/licenses/frontend-*.txt /licenses/ \
+    && /opt/jre/bin/java -version 2> /licenses/java-runtime.txt
 
 FROM ${BASE_IMAGE}
 
@@ -48,6 +56,7 @@ RUN apt-get update \
 
 COPY --from=build /opt/jre /opt/java
 COPY --from=build /app /app
+COPY --from=build /licenses /licenses
 COPY LICENSE.txt THIRD_PARTY.md NOTICE /licenses/
 COPY docker/maps-config.js docker/map-matching-config.js /app/frontend/
 # The custom models directory in config.yml is relative to the working directory
