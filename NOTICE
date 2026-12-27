@@ -1,0 +1,21 @@
+OpenRailRouting, unofficial Docker image
+========================================
+
+This is a fork of OpenRailRouting that adds a Docker image.
+It is not affiliated with or endorsed by Geofabrik GmbH or GraphHopper GmbH.
+
+  Source of this version:  https://github.com/hbre/OpenRailRouting
+  Original project:        https://github.com/geofabrik/OpenRailRouting
+
+The image is labelled with the exact source revision
+(org.opencontainers.image.revision).
+
+OpenRailRouting is licensed under the Apache License, Version 2.0, see
+LICENSE.txt. See THIRD_PARTY.md for third party code in this repository.
+
+The image also contains an OpenJDK runtime (Eclipse Temurin, GPL-2.0 with
+Classpath Exception, see /opt/java/legal) and packages of Debian
+(see /usr/share/doc), which are subject to their own licenses.
+
+Map data is not part of the image. Data of OpenStreetMap is available under
+the Open Database License, see https://www.openstreetmap.org/copyright.

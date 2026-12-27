@@ -1,0 +1,45 @@
+# Runs OpenRailRouting from the prebuilt image. See doc/docker.md.
+#
+# Configuration is read from the file .env, see .env.example for all variables.
+# External resources are disabled unless they are configured.
+# To build the image from source: docker compose up -d --build
+
+services:
+  openrailrouting:
+    image: docker.io/hbre/openrailrouting:${ORR_VERSION:-latest}
+    build: .
+    restart: unless-stopped
+    ports:
+      - '${HTTP_PORT:-127.0.0.1:8989}:8989'
+    environment:
+      OSM_DATA_URL: ${OSM_DATA_URL:-}
+      JAVA_OPTS: ${JAVA_OPTS:--XX:MaxRAMPercentage=75}
+      GEOCODING_API: ${GEOCODING_API:-}
+      BASEMAP_URL: ${BASEMAP_URL:-}
+      BASEMAP_TYPE: ${BASEMAP_TYPE:-raster}
+      BASEMAP_ATTRIBUTION: ${BASEMAP_ATTRIBUTION:-}
+      BASEMAP_EXTRA_ORIGINS: ${BASEMAP_EXTRA_ORIGINS:-}
+      IMPRINT_URL: ${IMPRINT_URL:-}
+      PRIVACY_URL: ${PRIVACY_URL:-}
+      TERMS_URL: ${TERMS_URL:-}
+      HTTP_PROXY: ${HTTP_PROXY:-}
+      HTTPS_PROXY: ${HTTPS_PROXY:-}
+      NO_PROXY: ${NO_PROXY:-localhost,127.0.0.1}
+    volumes:
+      # Map data and routing graph
+      - data:/data
+      # Use your own map data instead of OSM_DATA_URL
+      # - ./region.osm.pbf:/data/data.osm.pbf:ro
+      # Use your own profiles
+      # - ./config.yml:/config/config.yml:ro
+      # - ./custom_models:/config/custom_models:ro
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  data: ~

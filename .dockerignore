@@ -1,0 +1,12 @@
+**
+!pom.xml
+!src
+!files
+!config.yml
+!docker/entrypoint.sh
+!docker/maps-config.js
+!docker/map-matching-config.js
+!docker/patch-frontend.pl
+!LICENSE.txt
+!THIRD_PARTY.md
+!NOTICE

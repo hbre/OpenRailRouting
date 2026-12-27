@@ -1,3 +1,12 @@
+> [!NOTE]
+> **This fork maintains an unofficial Docker image of OpenRailRouting.**
+>
+> ```bash
+> docker pull ghcr.io/hbre/openrailrouting:latest
+> ```
+>
+> Built for `linux/amd64` and `linux/arm64` from this repo's `main`, rebuilt weekly for base image updates. Setup: [Docker docs](doc/docker.md). Issues with the image belong here; everything else belongs to [upstream](https://github.com/geofabrik/OpenRailRouting). The rest of this README is upstream's.
+
 # OpenStreetMap based routing on railway tracks
 
 This is a routing engine for railways based on a forked version of the
