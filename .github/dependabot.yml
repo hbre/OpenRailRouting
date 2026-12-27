@@ -1,6 +1,6 @@
 # Only security updates, grouped into as few pull requests as possible.
 # Security updates are enabled in the repository settings, and do not count towards the limit of 0
-# pull requests, which disables all other updates. Java dependencies are updated by upstream.
+# pull requests, which disables all other updates.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -10,6 +10,18 @@ updates:
     open-pull-requests-limit: 0
     groups:
       actions:
+        applies-to: security-updates
+        patterns:
+          - '*'
+
+  # Upstream updates its own dependencies. This covers the versions which are set in this fork.
+  - package-ecosystem: maven
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    groups:
+      java:
         applies-to: security-updates
         patterns:
           - '*'
