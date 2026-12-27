@@ -16,6 +16,29 @@
     <graphhopper.version>11.1-osm-reader-callbacks-1</graphhopper.version>
   </properties>
 
+  <!-- Security updates of transitive dependencies in the Docker image, not part of upstream -->
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>com.fasterxml.jackson</groupId>
+        <artifactId>jackson-bom</artifactId>
+        <version>2.21.7</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <dependency>
+        <groupId>com.google.protobuf</groupId>
+        <artifactId>protobuf-java</artifactId>
+        <version>3.25.9</version>
+      </dependency>
+      <dependency>
+        <groupId>commons-beanutils</groupId>
+        <artifactId>commons-beanutils</artifactId>
+        <version>1.11.0</version>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
   <dependencies>
     <dependency>
       <groupId>com.graphhopper</groupId>
@@ -36,6 +59,12 @@
       <groupId>com.graphhopper</groupId>
       <artifactId>graphhopper-map-matching</artifactId>
       <version>${graphhopper.version}</version>
+    </dependency>
+    <!-- Security update, see the filter of the shade plugin -->
+    <dependency>
+      <groupId>com.google.guava</groupId>
+      <artifactId>guava</artifactId>
+      <version>33.7.2-jre</version>
     </dependency>
     <!-- CSV input in /match API call -->
     <dependency>
@@ -95,6 +124,27 @@
                   false
               </createDependencyReducedPom>
               <filters>
+                <!-- This JAR file contains outdated copies of other libraries. They are replaced by the versions
+                     above. The HTTP client is not used. -->
+                <filter>
+                  <artifact>com.graphhopper:graphhopper-web</artifact>
+                  <excludes>
+                    <exclude>com/google/common/**</exclude>
+                    <exclude>com/google/protobuf/**</exclude>
+                    <exclude>google/protobuf/**</exclude>
+                    <exclude>com/fasterxml/jackson/annotation/**</exclude>
+                    <exclude>com/fasterxml/jackson/core/**</exclude>
+                    <exclude>com/fasterxml/jackson/databind/**</exclude>
+                    <exclude>com/fasterxml/jackson/dataformat/xml/**</exclude>
+                    <exclude>META-INF/versions/*/com/fasterxml/jackson/**</exclude>
+                    <exclude>org/apache/hc/**</exclude>
+                    <exclude>META-INF/maven/com.google.guava/**</exclude>
+                    <exclude>META-INF/maven/com.google.protobuf/**</exclude>
+                    <exclude>META-INF/maven/com.fasterxml.jackson.core/**</exclude>
+                    <exclude>META-INF/maven/com.fasterxml.jackson.dataformat/jackson-dataformat-xml/**</exclude>
+                    <exclude>META-INF/maven/org.apache.httpcomponents.*/**</exclude>
+                  </excludes>
+                </filter>
                 <filter>
                   <artifact>*:*</artifact>
                   <excludes>
