@@ -1,0 +1,191 @@
+# Tests, builds and publishes the image as ghcr.io/<owner>/openrailrouting.
+# Pull requests are only built and tested.
+# Optional: with the repo variable DOCKERHUB_NAMESPACE (e.g. user) and the secrets
+# DOCKERHUB_USERNAME and DOCKERHUB_TOKEN, the merge job also pushes the same tags to Docker Hub.
+name: Docker image
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      # Not the version tags of upstream, such as v1.2
+      - 'v20*'
+  pull_request: ~
+  # Weekly rebuild of the default branch, so updates of the base images and installed packages
+  # reach the image even without a commit.
+  schedule:
+    - cron: '11 5 * * 1'
+  workflow_dispatch: ~
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  IMAGE: ghcr.io/${{ github.repository_owner }}/openrailrouting
+
+jobs:
+  # Each platform builds natively on its own runner and pushes by digest only.
+  # The merge job puts both digests under the tags.
+  build:
+    name: Build and test (${{ matrix.arch }})
+    strategy:
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Log in to GHCR
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Image labels
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ env.IMAGE }}
+          labels: |
+            org.opencontainers.image.title=openrailrouting
+            org.opencontainers.image.description=Unofficial image of OpenRailRouting, routing on railway tracks with OpenStreetMap data
+            org.opencontainers.image.licenses=Apache-2.0
+
+      # The build also runs the unit tests
+      - name: Build
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/${{ matrix.arch }}
+          labels: ${{ steps.meta.outputs.labels }}
+          load: true
+          tags: openrailrouting:test
+          # The weekly build skips the layer cache, or the cached packages would be kept
+          pull: true
+          no-cache: ${{ github.event_name == 'schedule' }}
+          cache-from: type=gha,scope=${{ matrix.arch }}
+          cache-to: type=gha,scope=${{ matrix.arch }},mode=max
+
+      - name: Test
+        run: docker/test.sh openrailrouting:test
+
+      # Chrome is only available on the runners for amd64, the web frontends are the same
+      - name: Test the web frontends
+        if: matrix.arch == 'amd64'
+        run: docker/browser-test/run.sh openrailrouting:test
+
+      # Uses the layers of the build above, which are still in the local cache of the builder
+      - name: Push by digest
+        id: push
+        if: github.event_name != 'pull_request'
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/${{ matrix.arch }}
+          labels: ${{ steps.meta.outputs.labels }}
+          outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
+          provenance: mode=max
+          sbom: true
+
+      - name: Export digest
+        if: github.event_name != 'pull_request'
+        env:
+          DIGEST: ${{ steps.push.outputs.digest }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/digests"
+          touch "$RUNNER_TEMP/digests/${DIGEST#sha256:}"
+
+      - uses: actions/upload-artifact@v7
+        if: github.event_name != 'pull_request'
+        with:
+          name: digest-${{ matrix.arch }}
+          path: ${{ runner.temp }}/digests/*
+          if-no-files-found: error
+          retention-days: 1
+
+  merge:
+    name: Publish
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    env:
+      DOCKERHUB_IMAGE: ${{ vars.DOCKERHUB_NAMESPACE && format('{0}/openrailrouting', vars.DOCKERHUB_NAMESPACE) || '' }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: ${{ runner.temp }}/digests
+          pattern: digest-*
+          merge-multiple: true
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Log in to Docker Hub
+        if: env.DOCKERHUB_IMAGE != ''
+        uses: docker/login-action@v4
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      # main -> :latest, tag v2026.12.0 -> :2026.12.0 and :2026.12, every build -> :sha-<short>.
+      # :latest follows main, not the newest version tag.
+      # Version tags use CalVer in SemVer form: v<year>.<month>.<n>, no leading zeros.
+      - name: Image tags
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          # An empty DOCKERHUB_IMAGE leaves only GHCR
+          images: |
+            ${{ env.IMAGE }}
+            ${{ env.DOCKERHUB_IMAGE }}
+          flavor: latest=false
+          tags: |
+            type=ref,event=branch,enable=${{ github.ref_name != github.event.repository.default_branch }}
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=sha
+
+      - name: Push tags to GHCR
+        working-directory: ${{ runner.temp }}/digests
+        run: |
+          # shellcheck disable=SC2046
+          docker buildx imagetools create \
+            $(jq -cr --arg p "$IMAGE:" '[.tags[] | select(startswith($p)) | "-t " + .] | join(" ")' <<< "$DOCKER_METADATA_OUTPUT_JSON") \
+            $(printf "$IMAGE@sha256:%s " *)
+
+      - name: Push tags to Docker Hub
+        if: env.DOCKERHUB_IMAGE != ''
+        working-directory: ${{ runner.temp }}/digests
+        run: |
+          # shellcheck disable=SC2046
+          docker buildx imagetools create \
+            $(jq -cr --arg p "$DOCKERHUB_IMAGE:" '[.tags[] | select(startswith($p)) | "-t " + .] | join(" ")' <<< "$DOCKER_METADATA_OUTPUT_JSON") \
+            $(printf "$IMAGE@sha256:%s " *)
+
+      - name: Inspect
+        run: docker buildx imagetools inspect "$IMAGE:${{ steps.meta.outputs.version }}"
